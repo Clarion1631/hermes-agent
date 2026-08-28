@@ -6,6 +6,18 @@ provider bridge which must use the configured ``rlord`` account alias.
 
 The store contains private draft content, so it is profile-scoped and never
 returns recipient, subject, body, or thread from its public status method.
+
+V1 residual risk (accepted 2026-08-27): the Router contract permits only
+``GET_PROFILE -> CREATE_EMAIL_DRAFT -> SEND_DRAFT``.  A principal that already
+has write access to Richard's Gmail mailbox could alter that remote Gmail draft
+between the local exact-payload recheck and ``SEND_DRAFT``.  That does not give
+Kira new authority or bypass this gate: Kira cannot mutate the mailbox, and
+the local immutable record, approval hash, one-shot claim, and audit trail
+remain enforced.  It does mean the provider message ID proves a send occurred,
+not that the remote Gmail draft was unchanged at send time.  V2 must use a
+provider contract that sends the approved body directly, with no mutable
+remote-draft handoff.  First production use remains an internal GTR-only
+recipient approved through this exact card.
 """
 
 from __future__ import annotations
